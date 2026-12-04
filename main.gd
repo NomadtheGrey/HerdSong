@@ -12,11 +12,14 @@ extends Node3D
 ## refs below; until then there is deliberately nothing to play.
 
 @onready var _camera: Camera3D = $Camera3D
+@onready var _light: DirectionalLight3D = $DirectionalLight3D
 @onready var _world: Node3D = $World
 
 
 func _ready() -> void:
-	# Attachment points for the greybox landings. Nothing to wire yet:
-	# the player, the creatures, and the world arrive as their own
-	# modules, and their wiring lands here with them.
-	pass
+	# Step 2: the greybox savanna. Main only attaches it and hands
+	# over the sun; the ground, sky, and fog are the Savanna
+	# module's business.
+	var savanna := Savanna.new()
+	_world.add_child(savanna)
+	savanna.attach_sun(_light)
