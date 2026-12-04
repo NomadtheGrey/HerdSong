@@ -38,6 +38,9 @@ const RARE_CREATURES: Array[String] = [
 # First companion — Pupback-scale start, dog-sized or smaller (pinned).
 const FIRST_COMPANION := "Pupback"
 
+# Biomes — the first is the greybox savanna (step 2).
+const BIOME_SAVANNA := "Savanna"
+
 # Rider roles — OK for now, revisit later (Adam, 2026-12-04).
 const RIDER_HERDER := "Herder"
 const RIDER_WANDERER := "Wanderer"
