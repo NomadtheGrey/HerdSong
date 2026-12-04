@@ -7,9 +7,8 @@ extends Node3D
 ## folders, and this file only puts them together. Separation of
 ## concerns is house law, not a preference.
 ##
-## The scaffold holds the scene's shape only: a camera, a light, and
-## an empty World node. The greybox landings attach systems to the
-## refs below; until then there is deliberately nothing to play.
+## The greybox landings attach systems to the refs below; each
+## landing's wiring lands in _ready, and nowhere else.
 
 @onready var _camera: Camera3D = $Camera3D
 @onready var _light: DirectionalLight3D = $DirectionalLight3D
@@ -23,3 +22,13 @@ func _ready() -> void:
 	var savanna := Savanna.new()
 	_world.add_child(savanna)
 	savanna.attach_sun(_light)
+	# Step 3: the player and the camera rig. Main only creates them
+	# and hands over the refs — movement lives in the player, the
+	# camera lives in the rig.
+	var player := Player.new()
+	add_child(player)
+	player.attach_savanna(savanna)
+	var rig := CameraRig.new()
+	add_child(rig)
+	rig.attach(_camera, player)
+	player.attach_rig(rig)

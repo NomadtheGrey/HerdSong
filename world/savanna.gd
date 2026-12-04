@@ -83,6 +83,13 @@ func _ground_height(x: float, z: float) -> float:
 	return 0.55 * sin(x * 0.045 + 1.3) * cos(z * 0.05) + 0.35 * sin(x * 0.021) * sin(z * 0.037 + 0.8)
 
 
+## Step 3: the player samples this every physics frame to stand on
+## the rolling ground. Same function the ground mesh is built from —
+## one height rule, read two ways, never two rules.
+func get_ground_height(x: float, z: float) -> float:
+	return _ground_height(x, z)
+
+
 func _add_triangle(verts: PackedVector3Array, normals: PackedVector3Array, a: Vector3, b: Vector3, c: Vector3) -> void:
 	# One normal per face, shared by its three corners: flat facets,
 	# the low-poly read, instead of smooth-shaded hills.
