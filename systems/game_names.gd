@@ -38,6 +38,12 @@ const RARE_CREATURES: Array[String] = [
 # First companion — Pupback-scale start, dog-sized or smaller (pinned).
 const FIRST_COMPANION := "Pupback"
 
+# The predator stand-in — placeholder name, flagged as such. Real
+# carnivores get real names in their own phase; carnivores are
+# deferred out of level 1 (pinned), and this one only proves the
+# borrowed-power moment in the greybox.
+const PREDATOR_STANDIN := "Snapjaw"
+
 # Biomes — the first is the greybox savanna (step 2).
 const BIOME_SAVANNA := "Savanna"
 

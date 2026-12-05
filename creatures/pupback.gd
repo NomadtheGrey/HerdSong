@@ -12,15 +12,18 @@ extends Node3D
 ## wags its tail. When the player kneels nearby, Pupback tolerates
 ## them — it holds its ground calmly instead of closing the gap, tail
 ## wagging. That tolerance is the beat; the rest of bonding is later
-## work. The predator response lands in step 6. The Pupback samples
-## the Savanna's ground height every physics frame, same as the player,
-## so it stands on the rolling ground instead of floating or sinking.
+## work. When a predator threatens, Pupback plants itself between the
+## predator and the player — its presence, not the player's speed,
+## drives the predator off (step 6). The Pupback samples the Savanna's
+## ground height every physics frame, same as the player, so it stands
+## on the rolling ground instead of floating or sinking.
 ##
 ## Numbers are DRAFT until Adam's pin pass (tenet 12).
 
 const FOLLOW_DISTANCE := 2.0 # DRAFT: metres it keeps from the player.
 const FOLLOW_SPEED := 4.5 # DRAFT: slightly faster than the player's 4.0, so it closes gaps.
 const TOLERANCE_RANGE := 3.0 # DRAFT: a kneeling player is tolerated within this range.
+const STAND_RANGE := 4.0 # DRAFT: it stands its ground while this near the player.
 const TURN_RATE := 8.0 # DRAFT: how fast the body swings to face travel.
 const WAG_SPEED := 6.0 # DRAFT: tail wags per second while idle.
 const WAG_SWING := 0.4 # DRAFT: tail wag amplitude, radians.
@@ -30,6 +33,7 @@ const DARK_COLOR := Color(0.35, 0.22, 0.12) # Placeholder dark ears, snout, eyes
 
 var _savanna: Savanna
 var _player: Player
+var _predator: Predator
 var _tail_pivot: Node3D
 var _idle_time := 0.0
 
@@ -53,6 +57,30 @@ func attach_player(player: Player) -> void:
 	_player = player
 
 
+## Main hands over the predator after creating both. The Pupback only
+## asks whether it is threatening — it never touches the predator's
+## state machine.
+func attach_predator(predator: Predator) -> void:
+	_predator = predator
+
+
+## The predator reads this: it only breaks off while the Pupback is
+## standing its ground. Standing ground takes two things — a predator
+## that is actually threatening, and the Pupback close enough to the
+## player to count as between them. If the player has run off and the
+## Pupback is far behind, the predator keeps coming.
+func is_standing_ground() -> bool:
+	if _predator == null:
+		return false
+	if _player == null:
+		return false
+	if not _predator.is_threatening():
+		return false
+	var to_player := _player.global_position - global_position
+	to_player.y = 0.0
+	return to_player.length() <= STAND_RANGE
+
+
 func _physics_process(delta: float) -> void:
 	if _savanna == null:
 		return
@@ -61,6 +89,13 @@ func _physics_process(delta: float) -> void:
 	var to_player := _player.global_position - global_position
 	to_player.y = 0.0
 	var distance := to_player.length()
+	# The predator response (step 6): a threatening predator and a
+	# Pupback near the player means planted, not following. It holds
+	# the line instead of closing to follow distance.
+	if is_standing_ground():
+		_stand_ground(delta)
+		position.y = _savanna.get_ground_height(position.x, position.z)
+		return
 	# The first bond beat: a kneeling player nearby is tolerated.
 	# Pupback holds its ground instead of closing to follow distance,
 	# and the idle tail wag says it is settled, not skittish.
@@ -74,6 +109,18 @@ func _physics_process(delta: float) -> void:
 	_idle_time += delta
 	_wag_tail()
 	position.y = _savanna.get_ground_height(position.x, position.z)
+
+
+func _stand_ground(delta: float) -> void:
+	# Planted: face the threat, hold the line, tail wagging. The
+	# wag is the settled signal — the Pupback is not fleeing, and
+	# the predator reads that and breaks off.
+	var to_predator := _predator.global_position - global_position
+	to_predator.y = 0.0
+	if to_predator.length() > 0.01:
+		_face_travel(to_predator.normalized(), delta)
+	_idle_time += delta
+	_wag_tail()
 
 
 func _face_travel(direction: Vector3, delta: float) -> void:
