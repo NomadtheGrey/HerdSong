@@ -7,17 +7,20 @@ extends Node3D
 ## glance. Clearly bigger than the 0.82 m player, still small beside
 ## the giants to come.
 ##
-## Follow only — no bond logic yet. Pupback walks to the player and
+## Follow, and the first bond beat: Pupback walks to the player and
 ## settles about 2 m away; when the player stops, it stands idle and
-## wags its tail. Approach, kneel, and bonding land in step 5; the
-## predator response lands in step 6. The Pupback samples the
-## Savanna's ground height every physics frame, same as the player,
+## wags its tail. When the player kneels nearby, Pupback tolerates
+## them — it holds its ground calmly instead of closing the gap, tail
+## wagging. That tolerance is the beat; the rest of bonding is later
+## work. The predator response lands in step 6. The Pupback samples
+## the Savanna's ground height every physics frame, same as the player,
 ## so it stands on the rolling ground instead of floating or sinking.
 ##
 ## Numbers are DRAFT until Adam's pin pass (tenet 12).
 
 const FOLLOW_DISTANCE := 2.0 # DRAFT: metres it keeps from the player.
 const FOLLOW_SPEED := 4.5 # DRAFT: slightly faster than the player's 4.0, so it closes gaps.
+const TOLERANCE_RANGE := 3.0 # DRAFT: a kneeling player is tolerated within this range.
 const TURN_RATE := 8.0 # DRAFT: how fast the body swings to face travel.
 const WAG_SPEED := 6.0 # DRAFT: tail wags per second while idle.
 const WAG_SWING := 0.4 # DRAFT: tail wag amplitude, radians.
@@ -58,7 +61,11 @@ func _physics_process(delta: float) -> void:
 	var to_player := _player.global_position - global_position
 	to_player.y = 0.0
 	var distance := to_player.length()
-	if distance > FOLLOW_DISTANCE:
+	# The first bond beat: a kneeling player nearby is tolerated.
+	# Pupback holds its ground instead of closing to follow distance,
+	# and the idle tail wag says it is settled, not skittish.
+	var tolerated := _player.is_kneeling() and distance <= TOLERANCE_RANGE
+	if not tolerated and distance > FOLLOW_DISTANCE:
 		var direction := to_player.normalized()
 		global_position += direction * FOLLOW_SPEED * delta
 		_face_travel(direction, delta)

@@ -4,14 +4,18 @@ extends Node3D
 ##
 ## A small, vulnerable alien, built from primitives: about 0.8 m tall,
 ## clearly smaller than the dog-sized Pupback it meets in step 4.
-## Movement only — no kneel, no interact, no collision yet. The flat
-## ground is the floor; the player samples the Savanna's ground height
-## every physics frame so it stands on the rolling ground instead of
-## floating or sinking.
+## Movement and the kneel: pressing interact lowers the body and slows
+## the approach — the first bond beat. The kneel is a state the
+## creatures read; the player itself owns only the pose and the pace.
+## No collision yet. The flat ground is the floor; the player samples
+## the Savanna's ground height every physics frame so it stands on the
+## rolling ground instead of floating or sinking.
 ##
 ## Numbers are DRAFT until Adam's pin pass (tenet 12).
 
 const WALK_SPEED := 4.0 # DRAFT: first cut, modest walking pace.
+const KNEEL_SPEED := 1.5 # DRAFT: slow approach while kneeling.
+const KNEEL_BODY_SCALE := 0.7 # DRAFT: how much the body squashes when kneeling.
 const TURN_RATE := 10.0 # DRAFT: how fast the body swings to face travel.
 
 const SKIN_COLOR := Color(0.68, 0.62, 0.78) # Placeholder pale lilac skin.
@@ -19,6 +23,8 @@ const DARK_COLOR := Color(0.08, 0.08, 0.12) # Placeholder dark eyes.
 
 var _savanna: Savanna
 var _rig: CameraRig
+var _body: Node3D
+var _kneeling := false
 
 
 func _ready() -> void:
@@ -38,6 +44,32 @@ func attach_rig(rig: CameraRig) -> void:
 	_rig = rig
 
 
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact"):
+		_toggle_kneel()
+
+
+## The kneel is a toggle: one keypress down, the next back up. The
+## body squashes toward the feet — the crouch read — and the pace
+## drops to a slow approach.
+func _toggle_kneel() -> void:
+	_kneeling = not _kneeling
+	_apply_kneel_pose()
+
+
+func _apply_kneel_pose() -> void:
+	if _kneeling:
+		_body.scale.y = KNEEL_BODY_SCALE
+		return
+	_body.scale.y = 1.0
+
+
+## Creatures read this: the kneel is the first bond beat, and the
+## Pupback's tolerance depends on it.
+func is_kneeling() -> bool:
+	return _kneeling
+
+
 func _physics_process(delta: float) -> void:
 	if _savanna == null:
 		return
@@ -45,8 +77,11 @@ func _physics_process(delta: float) -> void:
 		return
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := _rig.ground_direction(input)
+	var speed := WALK_SPEED
+	if _kneeling:
+		speed = KNEEL_SPEED
 	if direction.length() > 0.01:
-		position += direction * WALK_SPEED * delta
+		position += direction * speed * delta
 		_face_travel(direction, delta)
 	position.y = _savanna.get_ground_height(position.x, position.z)
 
@@ -64,6 +99,7 @@ func _build_body() -> void:
 	var body := Node3D.new()
 	body.name = "Body"
 	add_child(body)
+	_body = body
 	var skin := StandardMaterial3D.new()
 	skin.albedo_color = SKIN_COLOR
 	skin.roughness = 1.0
