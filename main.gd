@@ -32,3 +32,11 @@ func _ready() -> void:
 	add_child(rig)
 	rig.attach(_camera, player)
 	player.attach_rig(rig)
+	# Step 4: the Pupback. Main only creates it and hands over the
+	# refs — following lives in the creature, not here. It starts a
+	# few metres from the player so the follow is visible at once.
+	var pupback := Pupback.new()
+	add_child(pupback)
+	pupback.position = Vector3(3.0, 0.0, 2.0)
+	pupback.attach_savanna(savanna)
+	pupback.attach_player(player)
