@@ -40,3 +40,14 @@ func _ready() -> void:
 	pupback.position = Vector3(3.0, 0.0, 2.0)
 	pupback.attach_savanna(savanna)
 	pupback.attach_player(player)
+	# Step 6: the predator stand-in. Main only creates it and hands
+	# over the refs — approach, telegraph, and retreat live in the
+	# creature. It starts 20 m from the player so the moment is
+	# visible at once.
+	var predator := Predator.new()
+	add_child(predator)
+	predator.position = Vector3(20.0, 0.0, 0.0)
+	predator.attach_savanna(savanna)
+	predator.attach_player(player)
+	predator.attach_pupback(pupback)
+	pupback.attach_predator(predator)
